@@ -1,0 +1,23 @@
+name: Pull repair experiment
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  slugify:
+    name: slugify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the missing module
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { slugify } from './slugify.mjs'
+          assert.equal(slugify('  Crème brûlée!  '), 'creme-brulee')
+          assert.equal(slugify('RustFS__v2.0'), 'rustfs-v2-0')
+          JS
